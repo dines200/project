@@ -35,10 +35,14 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Quick First Aid Tips'), findsOneWidget);
 
-      // Switch back to Home and open quiz
+      // Switch back to Home and open quiz instructions, then start quiz
       await tester.tap(find.text('Home'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Start Quick Quiz'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Quiz Instructions'), findsOneWidget);
+      await tester.tap(find.text('Start Quiz'));
       await tester.pumpAndSettle();
 
       expect(find.text('Question 1 of 10'), findsOneWidget);

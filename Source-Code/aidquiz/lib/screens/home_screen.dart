@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz_models.dart';
 import '../theme/app_colors.dart';
-import 'quiz_screen.dart';
+import 'quiz_instructions_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,7 +21,8 @@ class _HomeScreenState extends State<HomeScreen> {
   }) async {
     final result = await Navigator.of(context).push<int>(
       MaterialPageRoute(
-        builder: (_) => QuizScreen(title: title, questions: questions),
+        builder: (_) =>
+            QuizInstructionsScreen(title: title, questions: questions),
       ),
     );
     if (result != null && result > _bestScorePercent) {
