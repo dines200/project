@@ -380,21 +380,28 @@ class _HomeTab extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 10),
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: categories.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 14,
-                  mainAxisSpacing: 14,
-                  childAspectRatio: 1.05,
-                ),
-                itemBuilder: (context, index) {
-                  final category = categories[index];
-                  return _CategoryCard(
-                    category: category,
-                    onTap: () => onOpenCategory(category),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final width = constraints.maxWidth;
+                  final crossAxisCount = width >= 600 ? 3 : 2;
+                  final childAspectRatio = width < 360 ? 0.92 : 1.05;
+                  return GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: categories.length,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: crossAxisCount,
+                      crossAxisSpacing: 14,
+                      mainAxisSpacing: 14,
+                      childAspectRatio: childAspectRatio,
+                    ),
+                    itemBuilder: (context, index) {
+                      final category = categories[index];
+                      return _CategoryCard(
+                        category: category,
+                        onTap: () => onOpenCategory(category),
+                      );
+                    },
                   );
                 },
               ),
