@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz_models.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_theme.dart';
 import 'quiz_instructions_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -119,6 +120,23 @@ class _HomeScreenState extends State<HomeScreen> {
           ],
         ),
         actions: [
+          ValueListenableBuilder<ThemeMode>(
+            valueListenable: AppTheme.themeModeNotifier,
+            builder: (context, mode, _) {
+              final isDark = mode == ThemeMode.dark;
+              return IconButton(
+                tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+                onPressed: () {
+                  AppTheme.themeModeNotifier.value =
+                      isDark ? ThemeMode.light : ThemeMode.dark;
+                },
+                icon: Icon(
+                  isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+                  color: AppColors.white,
+                ),
+              );
+            },
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Container(
