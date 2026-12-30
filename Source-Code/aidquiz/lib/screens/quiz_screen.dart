@@ -20,29 +20,42 @@ class QuizScreen extends StatefulWidget {
 
 class _QuizScreenState extends State<QuizScreen> {
   int _currentIndex = 0;
-  int _score = 0;
-  int? _selectedOption;
-  bool _answered = false;
+  late final List<int?> _selectedAnswers =
+      List<int?>.filled(widget.questions.length, null);
 
   QuizQuestion get _question => widget.questions[_currentIndex];
+  int? get _selectedOption => _selectedAnswers[_currentIndex];
+  bool get _answered => _selectedOption != null;
+
+  int get _score {
+    var total = 0;
+    for (var i = 0; i < widget.questions.length; i++) {
+      if (_selectedAnswers[i] == widget.questions[i].correctIndex) {
+        total++;
+      }
+    }
+    return total;
+  }
 
   void _selectOption(int index) {
     if (_answered) return;
     setState(() {
-      _selectedOption = index;
-      _answered = true;
-      if (index == _question.correctIndex) {
-        _score++;
-      }
+      _selectedAnswers[_currentIndex] = index;
     });
+  }
+
+  void _previousQuestion() {
+    if (_currentIndex > 0) {
+      setState(() {
+        _currentIndex--;
+      });
+    }
   }
 
   void _nextQuestion() {
     if (_currentIndex < widget.questions.length - 1) {
       setState(() {
         _currentIndex++;
-        _selectedOption = null;
-        _answered = false;
       });
     } else {
       Navigator.of(context).pushReplacement(
@@ -52,6 +65,7 @@ class _QuizScreenState extends State<QuizScreen> {
             score: _score,
             total: widget.questions.length,
             questions: widget.questions,
+            selectedAnswers: _selectedAnswers,
           ),
         ),
       );
@@ -232,14 +246,38 @@ class _QuizScreenState extends State<QuizScreen> {
                     ),
                   ),
                   const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: _answered ? _nextQuestion : null,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryRed,
-                      disabledBackgroundColor: AppColors.border,
-                      disabledForegroundColor: AppColors.textSecondary,
-                    ),
-                    child: Text(isLast ? 'See Results' : 'Next Question'),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: _currentIndex > 0
+                              ? _previousQuestion
+                              : null,
+                          icon: const Icon(Icons.arrow_back_rounded),
+                          label: const Text('Prev'),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        flex: 2,
+                        child: ElevatedButton.icon(
+                          onPressed: _answered ? _nextQuestion : null,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primaryRed,
+                            disabledBackgroundColor: AppColors.border,
+                            disabledForegroundColor: AppColors.textSecondary,
+                          ),
+                          icon: Icon(
+                            isLast
+                                ? Icons.check_circle_outline_rounded
+                                : Icons.arrow_forward_rounded,
+                          ),
+                          label: Text(
+                            isLast ? 'See Results' : 'Next Question',
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
