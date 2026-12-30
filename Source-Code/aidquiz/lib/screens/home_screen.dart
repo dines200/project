@@ -405,31 +405,38 @@ class _TipsTab extends StatelessWidget {
 
   static const _tips = [
     (
-      title: 'CPR & AED',
+      title: 'Basic First Aid',
+      tip:
+          'Always check that the scene is safe first. If a person is unconscious but breathing normally, place them in the recovery position.',
+      icon: Icons.medical_services_rounded,
+      useRed: false,
+    ),
+    (
+      title: 'CPR',
       tip:
           'Push hard and fast in the center of the chest at 100–120 compressions per minute. Ensure everyone stands clear before delivering an AED shock.',
       icon: Icons.favorite_rounded,
       useRed: true,
     ),
     (
-      title: 'Bleeding Control',
-      tip:
-          'Apply firm, direct pressure with a clean cloth. If blood soaks through, add more layers on top instead of removing the first dressing.',
-      icon: Icons.healing_rounded,
-      useRed: false,
-    ),
-    (
-      title: 'Minor Burns',
+      title: 'Burns',
       tip:
           'Cool the burn under cool (not icy) running water for 10–20 minutes, then loosely cover it with clean, non-stick sterile gauze.',
       icon: Icons.local_fire_department_rounded,
+      useRed: false,
+    ),
+    (
+      title: 'Bleeding',
+      tip:
+          'Apply firm, direct pressure with a clean cloth. If blood soaks through, add more layers on top instead of removing the first dressing.',
+      icon: Icons.healing_rounded,
       useRed: true,
     ),
     (
-      title: 'Choking',
+      title: 'Fractures',
       tip:
-          'If a conscious adult can still cough forcefully, encourage them to keep coughing. If they cannot breathe or speak, give abdominal thrusts just above the navel.',
-      icon: Icons.air_rounded,
+          'Do not try to straighten a broken bone. Keep the limb still and supported, and gently apply a cloth-wrapped cold pack to reduce swelling.',
+      icon: Icons.accessibility_new_rounded,
       useRed: false,
     ),
   ];

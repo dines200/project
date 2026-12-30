@@ -39,14 +39,51 @@ class QuizData {
 
   static const List<QuizCategory> categories = [
     QuizCategory(
+      id: 'basic_first_aid',
+      title: 'Basic First Aid',
+      subtitle: 'Essential emergency steps',
+      icon: Icons.medical_services_rounded,
+      useRedAccent: false,
+      questions: [
+        QuizQuestion(
+          category: 'Basic First Aid',
+          question:
+              'What is the very first thing you should check before helping an injured person?',
+          options: [
+            'Check if the scene is safe',
+            'Move the person immediately',
+            'Give the person water',
+            'Ask for their phone number',
+          ],
+          correctIndex: 0,
+          explanation:
+              'Always ensure the scene is safe for you and the victim before approaching to give first aid.',
+        ),
+        QuizQuestion(
+          category: 'Basic First Aid',
+          question:
+              'If a person is unconscious but breathing normally, what position should you place them in?',
+          options: [
+            'Sitting upright',
+            'Recovery position (on their side)',
+            'Flat on their stomach',
+            'Standing with support',
+          ],
+          correctIndex: 1,
+          explanation:
+              'The recovery position helps keep the airway clear and prevents choking.',
+        ),
+      ],
+    ),
+    QuizCategory(
       id: 'cpr',
-      title: 'CPR & AED',
+      title: 'CPR',
       subtitle: 'Heart & breathing care',
       icon: Icons.favorite_rounded,
       useRedAccent: true,
       questions: [
         QuizQuestion(
-          category: 'CPR & AED',
+          category: 'CPR',
           question:
               'What is the recommended chest compression rate for adult CPR?',
           options: [
@@ -60,7 +97,7 @@ class QuizData {
               'Push hard and fast at 100 to 120 compressions per minute in the center of the chest.',
         ),
         QuizQuestion(
-          category: 'CPR & AED',
+          category: 'CPR',
           question:
               'When using an AED on an adult, what should you do right before pressing the shock button?',
           options: [
@@ -76,11 +113,47 @@ class QuizData {
       ],
     ),
     QuizCategory(
+      id: 'burns',
+      title: 'Burns',
+      subtitle: 'Minor & heat injuries',
+      icon: Icons.local_fire_department_rounded,
+      useRedAccent: false,
+      questions: [
+        QuizQuestion(
+          category: 'Burns',
+          question: 'How should you immediately treat a minor thermal burn?',
+          options: [
+            'Apply butter or oil',
+            'Cool under cool running water',
+            'Pop any blisters immediately',
+            'Rub with ice cubes',
+          ],
+          correctIndex: 1,
+          explanation:
+              'Run cool (not cold) water over the burn for about 10 to 20 minutes to reduce heat and pain.',
+        ),
+        QuizQuestion(
+          category: 'Burns',
+          question:
+              'Which material is best to loosely cover a cooled minor burn?',
+          options: [
+            'Fluffy cotton wool',
+            'Clean, non-stick sterile gauze',
+            'Adhesive tape directly on skin',
+            'Dry wool cloth',
+          ],
+          correctIndex: 1,
+          explanation:
+              'A clean, non-stick sterile dressing protects the skin without leaving fibers in the wound.',
+        ),
+      ],
+    ),
+    QuizCategory(
       id: 'bleeding',
       title: 'Bleeding',
       subtitle: 'Cuts & wound control',
       icon: Icons.healing_rounded,
-      useRedAccent: false,
+      useRedAccent: true,
       questions: [
         QuizQuestion(
           category: 'Bleeding',
@@ -113,75 +186,39 @@ class QuizData {
       ],
     ),
     QuizCategory(
-      id: 'burns',
-      title: 'Burns',
-      subtitle: 'Minor & heat injuries',
-      icon: Icons.local_fire_department_rounded,
-      useRedAccent: true,
-      questions: [
-        QuizQuestion(
-          category: 'Burns',
-          question: 'How should you immediately treat a minor thermal burn?',
-          options: [
-            'Apply butter or oil',
-            'Cool under cool running water',
-            'Pop any blisters immediately',
-            'Rub with ice cubes',
-          ],
-          correctIndex: 1,
-          explanation:
-              'Run cool (not cold) water over the burn for about 10 to 20 minutes to reduce heat and pain.',
-        ),
-        QuizQuestion(
-          category: 'Burns',
-          question:
-              'Which material is best to loosely cover a cooled minor burn?',
-          options: [
-            'Fluffy cotton wool',
-            'Clean, non-stick sterile gauze',
-            'Adhesive tape directly on skin',
-            'Dry wool cloth',
-          ],
-          correctIndex: 1,
-          explanation:
-              'A clean, non-stick sterile dressing protects the skin without leaving fibers in the wound.',
-        ),
-      ],
-    ),
-    QuizCategory(
-      id: 'choking',
-      title: 'Choking',
-      subtitle: 'Airway emergencies',
-      icon: Icons.air_rounded,
+      id: 'fractures',
+      title: 'Fractures',
+      subtitle: 'Broken bones & splinting',
+      icon: Icons.accessibility_new_rounded,
       useRedAccent: false,
       questions: [
         QuizQuestion(
-          category: 'Choking',
+          category: 'Fractures',
           question:
-              'What should you encourage first if a choking adult can still cough forcefully?',
+              'What should you do if you suspect a person has a broken bone?',
           options: [
-            'Perform abdominal thrusts immediately',
-            'Encourage them to keep coughing',
-            'Give them a glass of water',
-            'Have them lie flat on their back',
+            'Try to straighten the limb',
+            'Keep the injured area still and supported',
+            'Ask them to walk it off',
+            'Massage the swollen area',
           ],
           correctIndex: 1,
           explanation:
-              'A strong cough is the most effective way to clear a partial airway blockage.',
+              'Immobilize and support the injured limb as you found it to prevent further damage.',
         ),
         QuizQuestion(
-          category: 'Choking',
+          category: 'Fractures',
           question:
-              'Where do you place your hands for abdominal thrusts on a conscious adult?',
+              'What can help reduce swelling on a suspected fracture before medical help arrives?',
           options: [
-            'On the lower chest bone',
-            'Just above the belly button',
-            'On the upper shoulders',
-            'Below the hips',
+            'A warm heating pad',
+            'A cold pack wrapped in a cloth',
+            'Hot water soak',
+            'Tightly twisting the limb',
           ],
           correctIndex: 1,
           explanation:
-              'Place a fist just above the navel and give quick inward and upward thrusts.',
+              'Apply a cloth-wrapped cold pack gently for short intervals to help ease pain and swelling.',
         ),
       ],
     ),

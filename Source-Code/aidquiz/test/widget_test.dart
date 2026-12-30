@@ -24,8 +24,11 @@ void main() {
 
       expect(find.text('Welcome to AidQuiz!'), findsOneWidget);
       expect(find.text('Start Quick Quiz'), findsOneWidget);
-      expect(find.text('All Quizzes'), findsOneWidget);
-      expect(find.text('First Aid Tips'), findsOneWidget);
+      expect(find.text('Basic First Aid'), findsOneWidget);
+      expect(find.text('CPR'), findsOneWidget);
+      expect(find.text('Burns'), findsOneWidget);
+      expect(find.text('Bleeding'), findsOneWidget);
+      expect(find.text('Fractures'), findsOneWidget);
 
       // Switch to Tips tab via bottom navigation
       await tester.tap(find.text('Tips'));
@@ -38,7 +41,7 @@ void main() {
       await tester.tap(find.text('Start Quick Quiz'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Question 1 of 8'), findsOneWidget);
+      expect(find.text('Question 1 of 10'), findsOneWidget);
     },
   );
 }
