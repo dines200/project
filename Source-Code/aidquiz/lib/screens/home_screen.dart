@@ -418,7 +418,7 @@ class _HomeTab extends StatelessWidget {
   }
 }
 
-class _QuizzesTab extends StatelessWidget {
+class _QuizzesTab extends StatefulWidget {
   const _QuizzesTab({
     required this.onStartQuickQuiz,
     required this.onOpenCategory,
@@ -428,9 +428,35 @@ class _QuizzesTab extends StatelessWidget {
   final ValueChanged<QuizCategory> onOpenCategory;
 
   @override
+  State<_QuizzesTab> createState() => _QuizzesTabState();
+}
+
+class _QuizzesTabState extends State<_QuizzesTab> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final categories = QuizData.categories;
     final totalQuestions = QuizData.allQuestions.length;
+    final normalizedQuery = _query.trim().toLowerCase();
+    final filtered = normalizedQuery.isEmpty
+        ? categories
+        : categories.where((category) {
+            final matchesMeta =
+                category.title.toLowerCase().contains(normalizedQuery) ||
+                category.subtitle.toLowerCase().contains(normalizedQuery);
+            final matchesQuestion = category.questions.any(
+              (q) => q.question.toLowerCase().contains(normalizedQuery),
+            );
+            return matchesMeta || matchesQuestion;
+          }).toList();
 
     return ListView(
       padding: const EdgeInsets.all(20),
@@ -457,20 +483,99 @@ class _QuizzesTab extends StatelessWidget {
                     color: AppColors.textSecondary,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: _searchController,
+                  onChanged: (value) => setState(() => _query = value),
+                  decoration: InputDecoration(
+                    hintText: 'Search topics or quiz categories...',
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      color: AppColors.primaryBlue,
+                    ),
+                    suffixIcon: _query.isNotEmpty
+                        ? IconButton(
+                            onPressed: () {
+                              _searchController.clear();
+                              setState(() => _query = '');
+                            },
+                            icon: const Icon(Icons.close_rounded),
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: AppColors.white,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(color: AppColors.border),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(
+                        color: AppColors.primaryBlue,
+                        width: 1.6,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
                 ElevatedButton.icon(
-                  onPressed: onStartQuickQuiz,
+                  onPressed: widget.onStartQuickQuiz,
                   icon: const Icon(Icons.play_arrow_rounded),
                   label: Text('Start All Topics ($totalQuestions Questions)'),
                 ),
                 const SizedBox(height: 18),
-                for (final category in categories) ...[
-                  _QuizListTile(
-                    category: category,
-                    onTap: () => onOpenCategory(category),
-                  ),
-                  const SizedBox(height: 12),
-                ],
+                if (filtered.isEmpty)
+                  Container(
+                    padding: const EdgeInsets.all(24),
+                    decoration: BoxDecoration(
+                      color: AppColors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: const Column(
+                      children: [
+                        Icon(
+                          Icons.search_off_rounded,
+                          size: 38,
+                          color: AppColors.textSecondary,
+                        ),
+                        SizedBox(height: 8),
+                        Text(
+                          'No matching topics found',
+                          style: TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Try searching for CPR, burns, bleeding, or fractures.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  for (final category in filtered) ...[
+                    _QuizListTile(
+                      category: category,
+                      onTap: () => widget.onOpenCategory(category),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
               ],
             ),
           ),
