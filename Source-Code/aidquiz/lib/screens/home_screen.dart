@@ -836,16 +836,28 @@ class _LeaderboardTab extends StatelessWidget {
                     builder: (context) {
                       final entry = entries[i];
                       final rank = i + 1;
-                      final badgeColor = rank == 1
-                          ? AppColors.primaryRed
-                          : rank <= 3
-                          ? AppColors.primaryBlue
-                          : AppColors.textSecondary;
-                      final badgeBg = rank == 1
-                          ? AppColors.softRed
-                          : rank <= 3
-                          ? AppColors.softBlue
-                          : AppColors.background;
+                      final isTopThree = rank <= 3;
+                      final Color badgeColor;
+                      final Color badgeBg;
+                      final String? medalLabel;
+
+                      if (rank == 1) {
+                        badgeColor = const Color(0xFFD4AF37); // Gold
+                        badgeBg = const Color(0xFFFFF8E1);
+                        medalLabel = 'GOLD';
+                      } else if (rank == 2) {
+                        badgeColor = const Color(0xFF90A4AE); // Silver
+                        badgeBg = const Color(0xFFECEFF1);
+                        medalLabel = 'SILVER';
+                      } else if (rank == 3) {
+                        badgeColor = const Color(0xFFCD7F32); // Bronze
+                        badgeBg = const Color(0xFFFBE9E7);
+                        medalLabel = 'BRONZE';
+                      } else {
+                        badgeColor = AppColors.textSecondary;
+                        badgeBg = AppColors.background;
+                        medalLabel = null;
+                      }
 
                       return Container(
                         padding: const EdgeInsets.all(14),
@@ -857,28 +869,57 @@ class _LeaderboardTab extends StatelessWidget {
                           border: Border.all(
                             color: entry.isUser
                                 ? AppColors.primaryBlue
+                                : isTopThree
+                                ? badgeColor.withValues(alpha: 0.65)
                                 : AppColors.border,
-                            width: entry.isUser ? 1.8 : 1.0,
+                            width: entry.isUser || isTopThree ? 1.8 : 1.0,
                           ),
                         ),
                         child: Row(
                           children: [
                             Container(
-                              width: 40,
-                              height: 40,
+                              width: 44,
+                              height: 44,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(
                                 color: badgeBg,
                                 borderRadius: BorderRadius.circular(12),
+                                border: isTopThree
+                                    ? Border.all(
+                                        color: badgeColor.withValues(
+                                          alpha: 0.6,
+                                        ),
+                                      )
+                                    : null,
                               ),
-                              child: Text(
-                                '#$rank',
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w800,
-                                  color: badgeColor,
-                                ),
-                              ),
+                              child: isTopThree
+                                  ? Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Icon(
+                                          Icons.workspace_premium_rounded,
+                                          size: 20,
+                                          color: badgeColor,
+                                        ),
+                                        Text(
+                                          '#$rank',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.w800,
+                                            color: badgeColor,
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  : Text(
+                                      '#$rank',
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                        color: badgeColor,
+                                      ),
+                                    ),
                             ),
                             const SizedBox(width: 14),
                             Expanded(
@@ -898,6 +939,34 @@ class _LeaderboardTab extends StatelessWidget {
                                           ),
                                         ),
                                       ),
+                                      if (medalLabel != null) ...[
+                                        const SizedBox(width: 6),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 6,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: badgeBg,
+                                            borderRadius: BorderRadius.circular(
+                                              8,
+                                            ),
+                                            border: Border.all(
+                                              color: badgeColor.withValues(
+                                                alpha: 0.7,
+                                              ),
+                                            ),
+                                          ),
+                                          child: Text(
+                                            medalLabel,
+                                            style: TextStyle(
+                                              fontSize: 9.5,
+                                              fontWeight: FontWeight.w800,
+                                              color: badgeColor,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                       if (entry.isUser) ...[
                                         const SizedBox(width: 6),
                                         Container(
