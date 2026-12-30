@@ -164,8 +164,9 @@ class QuizInstructionsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).pushReplacement(
+                    onPressed: () async {
+                      final result =
+                          await Navigator.of(context).push<QuizAttempt>(
                         MaterialPageRoute(
                           builder: (_) => QuizScreen(
                             title: title,
@@ -173,6 +174,9 @@ class QuizInstructionsScreen extends StatelessWidget {
                           ),
                         ),
                       );
+                      if (context.mounted) {
+                        Navigator.of(context).pop(result);
+                      }
                     },
                     icon: const Icon(Icons.play_arrow_rounded),
                     label: const Text('Start Quiz'),

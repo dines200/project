@@ -85,10 +85,10 @@ class _QuizScreenState extends State<QuizScreen> {
     }
   }
 
-  void _finishQuiz() {
+  Future<void> _finishQuiz() async {
     _timer?.cancel();
     if (!mounted) return;
-    Navigator.of(context).pushReplacement(
+    final result = await Navigator.of(context).push<QuizAttempt>(
       MaterialPageRoute(
         builder: (_) => ResultScreen(
           title: widget.title,
@@ -99,6 +99,9 @@ class _QuizScreenState extends State<QuizScreen> {
         ),
       ),
     );
+    if (mounted) {
+      Navigator.of(context).pop(result);
+    }
   }
 
   void _nextQuestion() {
