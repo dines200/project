@@ -527,6 +527,130 @@ class _TipsTab extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                 ],
+                const SizedBox(height: 12),
+                // Emergency Safety Banner
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.softRed,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppColors.primaryRed.withValues(alpha: 0.3),
+                    ),
+                  ),
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.emergency_rounded,
+                        color: AppColors.primaryRed,
+                        size: 26,
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Emergency Numbers',
+                              style: TextStyle(
+                                fontSize: 15.5,
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.darkRed,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              '• Ambulance / Emergency: 112 (Global) • 108 / 102 (India) • 911 (US/Canada)\n• Call immediately for severe bleeding, unconsciousness, chest pain, or trouble breathing.',
+                              style: TextStyle(
+                                fontSize: 13,
+                                height: 1.45,
+                                color: AppColors.darkRed,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // Do's and Don'ts Card
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Safety Do\'s & Don\'ts',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.textPrimary,
+                        ),
+                      ),
+                      SizedBox(height: 10),
+                      Text(
+                        '✓ DO check scene safety before approaching.\n✓ DO wear disposable gloves if available.\n✓ DO keep the person calm and warm.\n✗ DON\'T apply ice, butter, or oil to burns.\n✗ DON\'T move someone with a suspected neck/back injury.\n✗ DON\'T give food or water to an unconscious person.',
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.55,
+                          color: AppColors.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // First Aid Kit Checklist Card
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.softBlue,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppColors.primaryBlue.withValues(alpha: 0.25),
+                    ),
+                  ),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.medical_information_rounded,
+                            color: AppColors.primaryBlue,
+                          ),
+                          SizedBox(width: 8),
+                          Text(
+                            'Basic First Aid Kit Checklist',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.darkBlue,
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        '• Sterile gauze pads & adhesive bandages\n• Antiseptic wipes & medical tape\n• Disposable gloves & scissors\n• Instant cold pack & elastic bandage\n• Emergency blanket & thermometer',
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.5,
+                          color: AppColors.darkBlue,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
