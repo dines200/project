@@ -13,20 +13,62 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
-  int _bestScorePercent = 0;
+  String _userName = 'First Aid Learner';
+  final List<QuizAttempt> _attempts = [];
+
+  int get _bestScorePercent {
+    if (_attempts.isEmpty) return 0;
+    return _attempts.map((a) => a.percent).reduce((a, b) => a > b ? a : b);
+  }
 
   Future<void> _openQuiz({
     required String title,
     required List<QuizQuestion> questions,
   }) async {
-    final result = await Navigator.of(context).push<int>(
+    final result = await Navigator.of(context).push<QuizAttempt>(
       MaterialPageRoute(
         builder: (_) =>
             QuizInstructionsScreen(title: title, questions: questions),
       ),
     );
-    if (result != null && result > _bestScorePercent) {
-      setState(() => _bestScorePercent = result);
+    if (result != null) {
+      setState(() => _attempts.insert(0, result));
+    }
+  }
+
+  Future<void> _editUserName() async {
+    final controller = TextEditingController(text: _userName);
+    final updated = await showDialog<String>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text('Edit Name'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(
+            labelText: 'Your Name',
+            border: OutlineInputBorder(),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              final value = controller.text.trim();
+              Navigator.of(context).pop(value.isEmpty ? null : value);
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    if (updated != null) {
+      setState(() => _userName = updated);
     }
   }
 
@@ -58,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pageTitles = const ['AidQuiz', 'Quizzes', 'First Aid Tips'];
+    final pageTitles = const ['AidQuiz', 'Quizzes', 'First Aid Tips', 'Profile'];
 
     return Scaffold(
       appBar: AppBar(
@@ -120,6 +162,16 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const _TipsTab(),
+            _ProfileTab(
+              userName: _userName,
+              bestScorePercent: _bestScorePercent,
+              attempts: _attempts,
+              onEditName: _editUserName,
+              onStartQuiz: () => _openQuiz(
+                title: 'Quick First Aid Quiz',
+                questions: QuizData.allQuestions,
+              ),
+            ),
           ],
         ),
       ),
@@ -154,6 +206,14 @@ class _HomeScreenState extends State<HomeScreen> {
               color: AppColors.primaryBlue,
             ),
             label: 'Tips',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline_rounded),
+            selectedIcon: Icon(
+              Icons.person_rounded,
+              color: AppColors.primaryRed,
+            ),
+            label: 'Profile',
           ),
         ],
       ),
@@ -651,6 +711,293 @@ class _TipsTab extends StatelessWidget {
                     ],
                   ),
                 ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ProfileTab extends StatelessWidget {
+  const _ProfileTab({
+    required this.userName,
+    required this.bestScorePercent,
+    required this.attempts,
+    required this.onEditName,
+    required this.onStartQuiz,
+  });
+
+  final String userName;
+  final int bestScorePercent;
+  final List<QuizAttempt> attempts;
+  final VoidCallback onEditName;
+  final VoidCallback onStartQuiz;
+
+  @override
+  Widget build(BuildContext context) {
+    final totalQuizzes = attempts.length;
+    final avgScore = totalQuizzes == 0
+        ? 0
+        : (attempts.fold<int>(0, (sum, a) => sum + a.percent) / totalQuizzes)
+              .round();
+    final totalAnswered = attempts.fold<int>(0, (sum, a) => sum + a.total);
+    final initials = userName.trim().isNotEmpty
+        ? userName.trim()[0].toUpperCase()
+        : 'A';
+
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Profile Header Card
+                Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [AppColors.darkBlue, AppColors.primaryBlue],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 32,
+                        backgroundColor: AppColors.white,
+                        child: Text(
+                          initials,
+                          style: const TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.primaryRed,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              userName,
+                              style: const TextStyle(
+                                color: AppColors.white,
+                                fontSize: 21,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              'AidQuiz Member • $totalQuizzes quizzes completed',
+                              style: TextStyle(
+                                color: AppColors.white.withValues(alpha: 0.9),
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: onEditName,
+                        tooltip: 'Edit Name',
+                        icon: const Icon(
+                          Icons.edit_rounded,
+                          color: AppColors.white,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 20),
+                // Quiz Stats
+                Row(
+                  children: [
+                    Expanded(
+                      child: _StatCard(
+                        value: '$totalQuizzes',
+                        label: 'Quizzes',
+                        accent: AppColors.primaryBlue,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _StatCard(
+                        value: '$bestScorePercent%',
+                        label: 'Best Score',
+                        accent: AppColors.primaryRed,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _StatCard(
+                        value: '$avgScore%',
+                        label: 'Avg Score',
+                        accent: AppColors.primaryBlue,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.softBlue,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Total Questions Practiced',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.darkBlue,
+                        ),
+                      ),
+                      Text(
+                        '$totalAnswered',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                          color: AppColors.primaryBlue,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                const Text(
+                  'Recent Quiz Details',
+                  style: TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                if (attempts.isEmpty)
+                  Container(
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      color: AppColors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: AppColors.border),
+                    ),
+                    child: Column(
+                      children: [
+                        const Icon(
+                          Icons.quiz_outlined,
+                          size: 40,
+                          color: AppColors.primaryBlue,
+                        ),
+                        const SizedBox(height: 10),
+                        const Text(
+                          'No quizzes completed yet',
+                          style: TextStyle(
+                            fontSize: 15.5,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.textPrimary,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Finish a quiz to see your score history here.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: AppColors.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        ElevatedButton.icon(
+                          onPressed: onStartQuiz,
+                          icon: const Icon(Icons.play_arrow_rounded),
+                          label: const Text('Start a Quiz'),
+                        ),
+                      ],
+                    ),
+                  )
+                else
+                  for (final attempt in attempts) ...[
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: AppColors.white,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: AppColors.border),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: attempt.percent >= 70
+                                  ? AppColors.softBlue
+                                  : AppColors.softRed,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              '${attempt.percent}%',
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w800,
+                                color: attempt.percent >= 70
+                                    ? AppColors.primaryBlue
+                                    : AppColors.primaryRed,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  attempt.title,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.textPrimary,
+                                  ),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  'Score: ${attempt.score} / ${attempt.total}',
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Icon(
+                            attempt.percent >= 70
+                                ? Icons.check_circle_rounded
+                                : Icons.replay_rounded,
+                            color: attempt.percent >= 70
+                                ? AppColors.primaryBlue
+                                : AppColors.primaryRed,
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                  ],
               ],
             ),
           ),

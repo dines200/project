@@ -228,3 +228,17 @@ class QuizData {
     for (final category in categories) ...category.questions,
   ];
 }
+
+class QuizAttempt {
+  const QuizAttempt({
+    required this.title,
+    required this.score,
+    required this.total,
+    required this.percent,
+  });
+
+  final String title;
+  final int score;
+  final int total;
+  final int percent;
+}

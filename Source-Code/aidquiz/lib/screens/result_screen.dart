@@ -174,7 +174,14 @@ class ResultScreen extends StatelessWidget {
                     children: [
                       Expanded(
                         child: OutlinedButton.icon(
-                          onPressed: () => Navigator.of(context).pop(percent),
+                          onPressed: () => Navigator.of(context).pop(
+                            QuizAttempt(
+                              title: title,
+                              score: score,
+                              total: total,
+                              percent: percent,
+                            ),
+                          ),
                           icon: const Icon(Icons.home_rounded),
                           label: const Text('Home'),
                         ),
