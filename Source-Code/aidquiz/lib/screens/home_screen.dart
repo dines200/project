@@ -12,6 +12,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  int _selectedIndex = 0;
   int _bestScorePercent = 0;
 
   Future<void> _openQuiz({
@@ -28,19 +29,44 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  void _showAboutDialog() {
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Row(
+          children: [
+            Icon(Icons.medical_services_rounded, color: AppColors.primaryRed),
+            SizedBox(width: 8),
+            Text('About AidQuiz'),
+          ],
+        ),
+        content: const Text(
+          'AidQuiz helps you practice essential first aid knowledge through short, practical quizzes.\n\nNote: This app is for educational practice only. In a real emergency, call your local emergency number immediately.',
+          style: TextStyle(height: 1.45),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final categories = QuizData.categories;
-    final totalQuestions = QuizData.allQuestions.length;
+    final pageTitles = const ['AidQuiz', 'Quizzes', 'First Aid Tips'];
 
     return Scaffold(
       appBar: AppBar(
-        title: const Row(
+        title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(Icons.medical_services_rounded, size: 22),
-            SizedBox(width: 8),
-            Text('AidQuiz'),
+            const Icon(Icons.medical_services_rounded, size: 22),
+            const SizedBox(width: 8),
+            Text(pageTitles[_selectedIndex]),
           ],
         ),
         actions: [
@@ -66,106 +92,569 @@ class _HomeScreenState extends State<HomeScreen> {
         ],
       ),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 680),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: IndexedStack(
+          index: _selectedIndex,
+          children: [
+            _HomeTab(
+              bestScorePercent: _bestScorePercent,
+              onStartQuickQuiz: () => _openQuiz(
+                title: 'Quick First Aid Quiz',
+                questions: QuizData.allQuestions,
+              ),
+              onOpenCategory: (category) => _openQuiz(
+                title: category.title,
+                questions: category.questions,
+              ),
+              onGoToTab: (index) => setState(() => _selectedIndex = index),
+              onShowAbout: _showAboutDialog,
+            ),
+            _QuizzesTab(
+              onStartQuickQuiz: () => _openQuiz(
+                title: 'Quick First Aid Quiz',
+                questions: QuizData.allQuestions,
+              ),
+              onOpenCategory: (category) => _openQuiz(
+                title: category.title,
+                questions: category.questions,
+              ),
+            ),
+            const _TipsTab(),
+          ],
+        ),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        backgroundColor: AppColors.white,
+        indicatorColor: AppColors.softBlue,
+        elevation: 4,
+        onDestinationSelected: (index) =>
+            setState(() => _selectedIndex = index),
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(
+              Icons.home_rounded,
+              color: AppColors.primaryBlue,
+            ),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.quiz_outlined),
+            selectedIcon: Icon(
+              Icons.quiz_rounded,
+              color: AppColors.primaryRed,
+            ),
+            label: 'Quizzes',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.health_and_safety_outlined),
+            selectedIcon: Icon(
+              Icons.health_and_safety_rounded,
+              color: AppColors.primaryBlue,
+            ),
+            label: 'Tips',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HomeTab extends StatelessWidget {
+  const _HomeTab({
+    required this.bestScorePercent,
+    required this.onStartQuickQuiz,
+    required this.onOpenCategory,
+    required this.onGoToTab,
+    required this.onShowAbout,
+  });
+
+  final int bestScorePercent;
+  final VoidCallback onStartQuickQuiz;
+  final ValueChanged<QuizCategory> onOpenCategory;
+  final ValueChanged<int> onGoToTab;
+  final VoidCallback onShowAbout;
+
+  @override
+  Widget build(BuildContext context) {
+    final categories = QuizData.categories;
+    final totalQuestions = QuizData.allQuestions.length;
+
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(20),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Welcome Message
+              const Text(
+                'Welcome to AidQuiz!',
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 4),
+              const Text(
+                'Ready to refresh your first aid skills today?',
+                style: TextStyle(
+                  fontSize: 14.5,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 18),
+              _HeroBanner(
+                totalQuestions: totalQuestions,
+                onStartQuickQuiz: onStartQuickQuiz,
+              ),
+              const SizedBox(height: 20),
+              _StatsRow(
+                categoriesCount: categories.length,
+                questionsCount: totalQuestions,
+                bestScorePercent: bestScorePercent,
+              ),
+              const SizedBox(height: 24),
+              const Text(
+                'Explore',
+                style: TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.w800,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Row(
                 children: [
-                  _HeroBanner(
-                    totalQuestions: totalQuestions,
-                    onStartQuickQuiz: () => _openQuiz(
-                      title: 'Quick First Aid Quiz',
-                      questions: QuizData.allQuestions,
+                  Expanded(
+                    child: _NavActionCard(
+                      icon: Icons.quiz_rounded,
+                      label: 'All Quizzes',
+                      useRedAccent: true,
+                      onTap: () => onGoToTab(1),
                     ),
                   ),
-                  const SizedBox(height: 20),
-                  _StatsRow(
-                    categoriesCount: categories.length,
-                    questionsCount: totalQuestions,
-                    bestScorePercent: _bestScorePercent,
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _NavActionCard(
+                      icon: Icons.lightbulb_rounded,
+                      label: 'First Aid Tips',
+                      useRedAccent: false,
+                      onTap: () => onGoToTab(2),
+                    ),
                   ),
-                  const SizedBox(height: 26),
-                  const Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Quiz Categories',
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _NavActionCard(
+                      icon: Icons.info_rounded,
+                      label: 'About App',
+                      useRedAccent: true,
+                      onTap: onShowAbout,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 26),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Quiz Categories',
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => onGoToTab(1),
+                    child: const Text(
+                      'See all',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primaryBlue,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: categories.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: 14,
+                  mainAxisSpacing: 14,
+                  childAspectRatio: 1.05,
+                ),
+                itemBuilder: (context, index) {
+                  final category = categories[index];
+                  return _CategoryCard(
+                    category: category,
+                    onTap: () => onOpenCategory(category),
+                  );
+                },
+              ),
+              const SizedBox(height: 24),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.softBlue,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: AppColors.primaryBlue.withValues(alpha: 0.2),
+                  ),
+                ),
+                child: const Row(
+                  children: [
+                    Icon(
+                      Icons.info_outline_rounded,
+                      color: AppColors.primaryBlue,
+                    ),
+                    SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'Educational practice only. In a real emergency, call your local emergency number immediately.',
                         style: TextStyle(
-                          fontSize: 19,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.textPrimary,
+                          fontSize: 12.5,
+                          height: 1.4,
+                          color: AppColors.darkBlue,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
-                      Text(
-                        'Pick a topic',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primaryBlue,
-                        ),
-                      ),
-                    ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuizzesTab extends StatelessWidget {
+  const _QuizzesTab({
+    required this.onStartQuickQuiz,
+    required this.onOpenCategory,
+  });
+
+  final VoidCallback onStartQuickQuiz;
+  final ValueChanged<QuizCategory> onOpenCategory;
+
+  @override
+  Widget build(BuildContext context) {
+    final categories = QuizData.categories;
+    final totalQuestions = QuizData.allQuestions.length;
+
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Choose a Quiz',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
                   ),
-                  const SizedBox(height: 14),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: categories.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          crossAxisSpacing: 14,
-                          mainAxisSpacing: 14,
-                          childAspectRatio: 1.05,
-                        ),
-                    itemBuilder: (context, index) {
-                      final category = categories[index];
-                      return _CategoryCard(
-                        category: category,
-                        onTap: () => _openQuiz(
-                          title: category.title,
-                          questions: category.questions,
-                        ),
-                      );
-                    },
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Test your knowledge across all $totalQuestions questions or pick a single topic.',
+                  style: const TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textSecondary,
                   ),
-                  const SizedBox(height: 24),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  onPressed: onStartQuickQuiz,
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: Text('Start All Topics ($totalQuestions Questions)'),
+                ),
+                const SizedBox(height: 18),
+                for (final category in categories) ...[
+                  _QuizListTile(
+                    category: category,
+                    onTap: () => onOpenCategory(category),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _TipsTab extends StatelessWidget {
+  const _TipsTab();
+
+  static const _tips = [
+    (
+      title: 'CPR & AED',
+      tip:
+          'Push hard and fast in the center of the chest at 100–120 compressions per minute. Ensure everyone stands clear before delivering an AED shock.',
+      icon: Icons.favorite_rounded,
+      useRed: true,
+    ),
+    (
+      title: 'Bleeding Control',
+      tip:
+          'Apply firm, direct pressure with a clean cloth. If blood soaks through, add more layers on top instead of removing the first dressing.',
+      icon: Icons.healing_rounded,
+      useRed: false,
+    ),
+    (
+      title: 'Minor Burns',
+      tip:
+          'Cool the burn under cool (not icy) running water for 10–20 minutes, then loosely cover it with clean, non-stick sterile gauze.',
+      icon: Icons.local_fire_department_rounded,
+      useRed: true,
+    ),
+    (
+      title: 'Choking',
+      tip:
+          'If a conscious adult can still cough forcefully, encourage them to keep coughing. If they cannot breathe or speak, give abdominal thrusts just above the navel.',
+      icon: Icons.air_rounded,
+      useRed: false,
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text(
+                  'Quick First Aid Tips',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Keep these core reminders handy before taking a quiz.',
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                for (final item in _tips) ...[
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: AppColors.softBlue,
+                      color: AppColors.white,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: AppColors.primaryBlue.withValues(alpha: 0.2),
-                      ),
+                      border: Border.all(color: AppColors.border),
                     ),
-                    child: const Row(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.info_outline_rounded,
-                          color: AppColors.primaryBlue,
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: item.useRed
+                                ? AppColors.softRed
+                                : AppColors.softBlue,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            item.icon,
+                            color: item.useRed
+                                ? AppColors.primaryRed
+                                : AppColors.primaryBlue,
+                          ),
                         ),
-                        SizedBox(width: 12),
+                        const SizedBox(width: 14),
                         Expanded(
-                          child: Text(
-                            'Educational practice only. In a real emergency, call your local emergency number immediately.',
-                            style: TextStyle(
-                              fontSize: 12.5,
-                              height: 1.4,
-                              color: AppColors.darkBlue,
-                              fontWeight: FontWeight.w500,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                item.title,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w800,
+                                  color: AppColors.textPrimary,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                item.tip,
+                                style: const TextStyle(
+                                  fontSize: 13.5,
+                                  height: 1.45,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
                   ),
+                  const SizedBox(height: 12),
                 ],
-              ),
+              ],
             ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _NavActionCard extends StatelessWidget {
+  const _NavActionCard({
+    required this.icon,
+    required this.label,
+    required this.useRedAccent,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool useRedAccent;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent =
+        useRedAccent ? AppColors.primaryRed : AppColors.primaryBlue;
+    final bg = useRedAccent ? AppColors.softRed : AppColors.softBlue;
+
+    return Material(
+      color: AppColors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: accent, size: 22),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _QuizListTile extends StatelessWidget {
+  const _QuizListTile({
+    required this.category,
+    required this.onTap,
+  });
+
+  final QuizCategory category;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final accent =
+        category.useRedAccent ? AppColors.primaryRed : AppColors.primaryBlue;
+    final bg = category.useRedAccent ? AppColors.softRed : AppColors.softBlue;
+
+    return Material(
+      color: AppColors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(category.icon, color: accent),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      category.title,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${category.subtitle} • ${category.questions.length} Qs',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.primaryBlue,
+              ),
+            ],
           ),
         ),
       ),
