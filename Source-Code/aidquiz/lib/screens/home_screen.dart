@@ -743,6 +743,19 @@ class _ProfileTab extends StatelessWidget {
         : (attempts.fold<int>(0, (sum, a) => sum + a.percent) / totalQuizzes)
               .round();
     final totalAnswered = attempts.fold<int>(0, (sum, a) => sum + a.total);
+    final categories = QuizData.categories;
+    final categoryBest = <String, int>{};
+    for (final attempt in attempts) {
+      final current = categoryBest[attempt.title] ?? 0;
+      if (attempt.percent > current) {
+        categoryBest[attempt.title] = attempt.percent;
+      }
+    }
+    final completedTopics = categories
+        .where((c) => categoryBest.containsKey(c.title))
+        .length;
+    final overallProgress =
+        categories.isEmpty ? 0.0 : completedTopics / categories.length;
     final initials = userName.trim().isNotEmpty
         ? userName.trim()[0].toUpperCase()
         : 'A';
@@ -874,6 +887,121 @@ class _ProfileTab extends StatelessWidget {
                           color: AppColors.primaryBlue,
                         ),
                       ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
+                // Learning Progress Tracking
+                const Text(
+                  'Learning Progress',
+                  style: TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Topics Completed',
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            '$completedTopics / ${categories.length} (${(overallProgress * 100).round()}%)',
+                            style: const TextStyle(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.primaryBlue,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: LinearProgressIndicator(
+                          value: overallProgress,
+                          minHeight: 10,
+                          backgroundColor: AppColors.softBlue,
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            AppColors.primaryRed,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      for (final category in categories) ...[
+                        Builder(
+                          builder: (context) {
+                            final best = categoryBest[category.title] ?? 0;
+                            final started =
+                                categoryBest.containsKey(category.title);
+                            return Padding(
+                              padding: const EdgeInsets.only(bottom: 10),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      Text(
+                                        category.title,
+                                        style: const TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.textPrimary,
+                                        ),
+                                      ),
+                                      Text(
+                                        started ? '$best%' : 'Not started',
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: started
+                                              ? (best >= 70
+                                                    ? AppColors.primaryBlue
+                                                    : AppColors.primaryRed)
+                                              : AppColors.textSecondary,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 5),
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(6),
+                                    child: LinearProgressIndicator(
+                                      value: best / 100,
+                                      minHeight: 6,
+                                      backgroundColor: AppColors.softBlue,
+                                      valueColor: AlwaysStoppedAnimation<Color>(
+                                        best >= 70
+                                            ? AppColors.primaryBlue
+                                            : AppColors.primaryRed,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                     ],
                   ),
                 ),
