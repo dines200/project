@@ -100,7 +100,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final pageTitles = const ['AidQuiz', 'Quizzes', 'First Aid Tips', 'Profile'];
+    final pageTitles = const [
+      'AidQuiz',
+      'Quizzes',
+      'First Aid Tips',
+      'Leaderboard',
+      'Profile',
+    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -162,6 +168,11 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const _TipsTab(),
+            _LeaderboardTab(
+              userName: _userName,
+              bestScorePercent: _bestScorePercent,
+              quizzesCompleted: _attempts.length,
+            ),
             _ProfileTab(
               userName: _userName,
               bestScorePercent: _bestScorePercent,
@@ -208,10 +219,18 @@ class _HomeScreenState extends State<HomeScreen> {
             label: 'Tips',
           ),
           NavigationDestination(
+            icon: Icon(Icons.leaderboard_outlined),
+            selectedIcon: Icon(
+              Icons.leaderboard_rounded,
+              color: AppColors.primaryRed,
+            ),
+            label: 'Ranks',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.person_outline_rounded),
             selectedIcon: Icon(
               Icons.person_rounded,
-              color: AppColors.primaryRed,
+              color: AppColors.primaryBlue,
             ),
             label: 'Profile',
           ),
@@ -711,6 +730,227 @@ class _TipsTab extends StatelessWidget {
                     ],
                   ),
                 ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _LeaderboardTab extends StatelessWidget {
+  const _LeaderboardTab({
+    required this.userName,
+    required this.bestScorePercent,
+    required this.quizzesCompleted,
+  });
+
+  final String userName;
+  final int bestScorePercent;
+  final int quizzesCompleted;
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = <({String name, int score, int quizzes, bool isUser})>[
+      (name: 'Aarav Sharma', score: 95, quizzes: 12, isUser: false),
+      (name: 'Maya Patel', score: 90, quizzes: 9, isUser: false),
+      (name: 'Rohan Verma', score: 85, quizzes: 7, isUser: false),
+      (name: 'Priya Nair', score: 80, quizzes: 6, isUser: false),
+      (name: 'Karthik Reddy', score: 75, quizzes: 5, isUser: false),
+      (
+        name: userName,
+        score: bestScorePercent,
+        quizzes: quizzesCompleted,
+        isUser: true,
+      ),
+    ]..sort((a, b) => b.score.compareTo(a.score));
+
+    final userRank = entries.indexWhere((e) => e.isUser) + 1;
+
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(22),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [AppColors.darkBlue, AppColors.primaryBlue],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: AppColors.white,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Icon(
+                          Icons.emoji_events_rounded,
+                          color: AppColors.primaryRed,
+                          size: 32,
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Top First Aid Learners',
+                              style: TextStyle(
+                                color: AppColors.white,
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Your rank: #$userRank • Best score: $bestScorePercent%',
+                              style: TextStyle(
+                                color: AppColors.white.withValues(alpha: 0.9),
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                for (var i = 0; i < entries.length; i++) ...[
+                  Builder(
+                    builder: (context) {
+                      final entry = entries[i];
+                      final rank = i + 1;
+                      final badgeColor = rank == 1
+                          ? AppColors.primaryRed
+                          : rank <= 3
+                          ? AppColors.primaryBlue
+                          : AppColors.textSecondary;
+                      final badgeBg = rank == 1
+                          ? AppColors.softRed
+                          : rank <= 3
+                          ? AppColors.softBlue
+                          : AppColors.background;
+
+                      return Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: entry.isUser
+                              ? AppColors.softBlue
+                              : AppColors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: entry.isUser
+                                ? AppColors.primaryBlue
+                                : AppColors.border,
+                            width: entry.isUser ? 1.8 : 1.0,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 40,
+                              height: 40,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: badgeBg,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                '#$rank',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                  color: badgeColor,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    children: [
+                                      Flexible(
+                                        child: Text(
+                                          entry.name,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(
+                                            fontSize: 15.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.textPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                      if (entry.isUser) ...[
+                                        const SizedBox(width: 6),
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 7,
+                                            vertical: 2,
+                                          ),
+                                          decoration: BoxDecoration(
+                                            color: AppColors.primaryRed,
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                          ),
+                                          child: const Text(
+                                            'YOU',
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.w800,
+                                              color: AppColors.white,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${entry.quizzes} quizzes completed',
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      color: AppColors.textSecondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Text(
+                              '${entry.score}%',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                color: entry.score >= 70
+                                    ? AppColors.primaryBlue
+                                    : AppColors.primaryRed,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 10),
+                ],
               ],
             ),
           ),
