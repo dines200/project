@@ -112,9 +112,9 @@ class QuizInstructionsScreen extends StatelessWidget {
                           const SizedBox(height: 10),
                           const _InstructionTile(
                             step: '3',
-                            title: 'No Time Pressure',
+                            title: 'Beat the Timer',
                             description:
-                                'Take your time to learn every step clearly before moving to the next question.',
+                                'You have 15 seconds per question. The quiz submits automatically when time runs out.',
                             useRedAccent: false,
                           ),
                           const SizedBox(height: 10),

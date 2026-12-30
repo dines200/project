@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/quiz_models.dart';
@@ -19,9 +21,40 @@ class QuizScreen extends StatefulWidget {
 }
 
 class _QuizScreenState extends State<QuizScreen> {
+  static const int _secondsPerQuestion = 15;
+
   int _currentIndex = 0;
   late final List<int?> _selectedAnswers =
       List<int?>.filled(widget.questions.length, null);
+  late int _remainingSeconds = widget.questions.length * _secondsPerQuestion;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted) return;
+      if (_remainingSeconds <= 1) {
+        timer.cancel();
+        setState(() => _remainingSeconds = 0);
+        _finishQuiz();
+      } else {
+        setState(() => _remainingSeconds--);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  String get _formattedTime {
+    final minutes = (_remainingSeconds ~/ 60).toString().padLeft(2, '0');
+    final seconds = (_remainingSeconds % 60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
+  }
 
   QuizQuestion get _question => widget.questions[_currentIndex];
   int? get _selectedOption => _selectedAnswers[_currentIndex];
@@ -52,23 +85,29 @@ class _QuizScreenState extends State<QuizScreen> {
     }
   }
 
+  void _finishQuiz() {
+    _timer?.cancel();
+    if (!mounted) return;
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => ResultScreen(
+          title: widget.title,
+          score: _score,
+          total: widget.questions.length,
+          questions: widget.questions,
+          selectedAnswers: _selectedAnswers,
+        ),
+      ),
+    );
+  }
+
   void _nextQuestion() {
     if (_currentIndex < widget.questions.length - 1) {
       setState(() {
         _currentIndex++;
       });
     } else {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(
-          builder: (_) => ResultScreen(
-            title: widget.title,
-            score: _score,
-            total: widget.questions.length,
-            questions: widget.questions,
-            selectedAnswers: _selectedAnswers,
-          ),
-        ),
-      );
+      _finishQuiz();
     }
   }
 
@@ -78,8 +117,44 @@ class _QuizScreenState extends State<QuizScreen> {
     final isLast = _currentIndex == widget.questions.length - 1;
     final optionLabels = const ['A', 'B', 'C', 'D'];
 
+    final isLowTime = _remainingSeconds <= 10;
+
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(
+        title: Text(widget.title),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: isLowTime ? AppColors.primaryRed : AppColors.white,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.timer_rounded,
+                    size: 16,
+                    color: isLowTime ? AppColors.white : AppColors.primaryBlue,
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                    _formattedTime,
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w800,
+                      color:
+                          isLowTime ? AppColors.white : AppColors.primaryBlue,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(20),
